@@ -1,0 +1,515 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CalcVerse</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: sticky glass nav, deep-navy hero card with two draggable 3D cubes, filter bar, 2-col (phone) to 4-col grid of line-icon tiles, bottom-sheet calculator. Blue and white throughout. */
+:root{
+  --navy:#071A45;
+  --navy-2:#0C2A6B;
+  --blue:#1F5BFF;
+  --blue-deep:#1238B5;
+  --blue-soft:#EAF1FF;
+  --ice:#F6F9FF;
+  --white:#FFFFFF;
+  --ink:#0B1B3A;
+  --muted:#5F7094;
+  --line:#DCE6F9;
+  --display:'Sora','Segoe UI',system-ui,sans-serif;
+  --body:'Manrope','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ice);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--white)}
+.g{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav .g{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--navy)}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#5b93ff,var(--blue-deep));display:grid;place-items:center;color:#fff;font-size:19px;box-shadow:0 6px 14px rgba(31,91,255,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.nav a.cta{font-weight:700;font-size:14px;text-decoration:none;color:var(--navy);border:1px solid var(--line);background:var(--white);padding:9px 16px;border-radius:999px}
+.nav a.cta:hover{border-color:var(--blue);color:var(--blue)}
+
+/* hero */
+.hero{margin-top:16px;border-radius:28px;overflow:hidden;position:relative;color:#fff;
+  background:radial-gradient(520px 320px at 80% 40%,rgba(60,120,255,.55),transparent 70%),radial-gradient(400px 260px at 0% 0%,rgba(90,150,255,.25),transparent 70%),linear-gradient(135deg,var(--navy),var(--navy-2));
+  box-shadow:0 30px 60px -20px rgba(7,26,69,.55)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(ellipse at 70% 50%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 70% 50%,#000 20%,transparent 75%)}
+.hero-in{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:12px;align-items:center;padding:48px 40px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#bcd2ff;font-weight:600;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);padding:6px 12px;border-radius:999px}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:#6fa2ff;box-shadow:0 0 0 4px rgba(111,162,255,.25)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,5vw,54px);line-height:1.06;letter-spacing:-.035em;margin:18px 0 14px;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(120deg,#9cc0ff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;color:#c5d6fb;max-width:50ch;margin:0 0 26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.btn{font-weight:700;font-size:15px;text-decoration:none;padding:13px 22px;border-radius:14px;display:inline-flex;gap:8px;align-items:center}
+.btn.p{background:#fff;color:var(--navy);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.btn.s{color:#fff;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:14px;padding:9px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.stat b{display:block;font-family:var(--display);font-size:18px;line-height:1.15}
+.stat span{font-size:12px;color:#b4c8f5}
+
+/* draggable 3D stage */
+.stage{position:relative;height:340px;perspective:1000px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;min-width:0;-webkit-tap-highlight-color:transparent}
+.stage.grab{cursor:grabbing}
+.cube{--s:132px;position:absolute;width:var(--s);height:var(--s);transform-style:preserve-3d;left:calc(50% - var(--s)/2);top:calc(50% - var(--s)/2 - 8px)}
+.cube.sm{--s:74px;left:calc(78% - var(--s)/2);top:calc(26% - var(--s)/2)}
+.f{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;color:#fff;font-size:calc(var(--s)*.42);
+  background:linear-gradient(145deg,rgba(103,157,255,.96),rgba(31,91,255,.96) 55%,rgba(18,56,181,.98));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 0 calc(var(--s)*.3) rgba(255,255,255,.22)}
+.f.w{background:linear-gradient(145deg,#fff,#dbe8ff);color:var(--blue)}
+.f:nth-child(1){transform:translateZ(calc(var(--s)/2))}
+.f:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.f:nth-child(3){transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.f:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.f:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.f:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.ring{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:1px dashed rgba(160,195,255,.4);transform:rotateX(74deg);pointer-events:none}
+.shadow{position:absolute;left:50%;bottom:22px;width:210px;height:26px;margin-left:-105px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);pointer-events:none}
+.chip3d{position:absolute;pointer-events:none;font-family:var(--display);font-weight:700;font-size:13px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:7px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:float 5s ease-in-out infinite}
+.chip3d.a{left:2%;top:12%}
+.chip3d.b{left:4%;bottom:14%;animation-delay:-2s}
+.chip3d.c{right:2%;bottom:20%;animation-delay:-3.4s}
+@keyframes float{50%{transform:translateY(-9px)}}
+.hint{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:12px;color:#9db8ee;letter-spacing:.06em;pointer-events:none}
+
+/* toolbar */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:40px}
+.sec-head h2{font-family:var(--display);font-size:clamp(24px,3.4vw,32px);letter-spacing:-.03em;margin:0;color:var(--navy)}
+.sec-head p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:18px 4px}
+.chips{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--white);padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
+.chips button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{flex:1 1 220px;max-width:320px;border:1px solid var(--line);background:var(--white);border-radius:999px;padding:10px 18px;outline-offset:2px}
+
+/* tiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:16px;padding-block:16px 56px;perspective:1100px}
+.tile{--rx:0deg;--ry:0deg;position:relative;text-align:left;cursor:pointer;border:1px solid var(--line);background:var(--white);border-radius:22px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:6px;
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease;box-shadow:0 1px 2px rgba(10,31,77,.04),0 10px 24px -12px rgba(10,31,77,.14)}
+.tile:hover{border-color:#b9cff7;box-shadow:0 2px 4px rgba(10,31,77,.05),0 24px 40px -14px rgba(31,91,255,.3)}
+.ico{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:25px;color:var(--blue);background:var(--blue-soft);margin-bottom:14px;transition:background .2s,color .2s,box-shadow .2s}
+.tile:hover .ico{background:linear-gradient(145deg,#4d86ff,var(--blue-deep));color:#fff;box-shadow:0 10px 18px rgba(31,91,255,.35)}
+.tile h3{font-family:var(--display);font-size:17px;margin:0;color:var(--navy);letter-spacing:-.015em;line-height:1.25}
+.tile p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.tile .go{position:absolute;top:20px;right:20px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:var(--muted);border:1px solid var(--line);transition:all .2s}
+.tile:hover .go{background:var(--blue);border-color:var(--blue);color:#fff;transform:rotate(-45deg)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+
+/* sheet */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(5,16,46,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:flex;align-items:flex-start;justify-content:center}
+.overlay[hidden]{display:none}
+.sheet{width:100%;max-width:940px;margin-block:auto;background:var(--white);border-radius:28px;box-shadow:0 40px 90px rgba(0,0,0,.45);overflow:hidden;animation:rise .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(34px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.sh-head{display:flex;align-items:center;gap:14px;padding:20px 24px;color:#fff;background:linear-gradient(120deg,var(--navy),var(--navy-2))}
+.sh-head .ico{margin:0;background:rgba(255,255,255,.14);color:#fff;flex:none}
+.sh-head h2{font-family:var(--display);margin:0;font-size:21px;letter-spacing:-.02em}
+.sh-head p{margin:0;font-size:13.5px;color:#bcd0ff}
+.sh-head div.t{min-width:0;flex:1}
+.close{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;width:40px;height:40px;border-radius:12px;font-size:20px;cursor:pointer;flex:none;display:grid;place-items:center}
+.sh-body{display:grid;grid-template-columns:1fr 1fr}
+.form{padding:24px;display:grid;gap:16px;align-content:start;min-width:0}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--ice);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.inp:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,91,255,.14);background:#fff}
+.inp input,.inp select{flex:1;min-width:0;border:0;background:transparent;padding:13px 14px;outline:0;font-family:var(--mono);font-weight:600;font-size:16px}
+.inp select{font-family:var(--body);font-weight:600;cursor:pointer}
+.inp .u{padding:0 14px;color:var(--muted);font-family:var(--mono);font-size:14px;background:var(--blue-soft);align-self:stretch;display:grid;place-items:center}
+.result{padding:24px;background:linear-gradient(170deg,var(--ice),var(--blue-soft));border-left:1px solid var(--line);min-width:0;display:flex;flex-direction:column;gap:16px}
+.main{background:linear-gradient(145deg,#2f6bff,var(--blue-deep));color:#fff;border-radius:20px;padding:20px 22px;box-shadow:0 20px 34px -14px rgba(31,91,255,.6)}
+.main span{font-size:13px;color:#cfdcff;font-weight:600}
+.main strong{display:block;font-family:var(--display);font-size:clamp(26px,5vw,36px);letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere;margin-top:2px}
+.rows{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;font-size:14.5px;border-bottom:1px solid var(--line)}
+.rows div:last-child{border-bottom:0}
+.rows span{color:var(--muted)}
+.rows b{font-family:var(--mono);font-weight:600;text-align:right;overflow-wrap:anywhere}
+.split{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut{width:108px;height:108px;border-radius:50%;flex:none;position:relative}
+.donut::after{content:"";position:absolute;inset:25px;border-radius:50%;background:var(--ice)}
+.legend{display:grid;gap:6px;font-size:13.5px;min-width:0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+footer{padding:0 0 36px;color:var(--muted);font-size:13px;text-align:center}
+
+@media (max-width:820px){
+  .hero-in{grid-template-columns:1fr;padding:30px 20px 12px}
+  .stage{height:300px;margin-top:6px}
+  .sh-body{grid-template-columns:1fr}
+  .result{border-left:0;border-top:1px solid var(--line)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .tile{padding:16px}
+  .tile .go{display:none}
+  .ico{width:44px;height:44px;font-size:22px;margin-bottom:10px}
+  .tile h3{font-size:15.5px}
+  .tile p{font-size:12.5px}
+}
+@media (max-width:380px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.chip3d,.sheet{animation:none!important}.tile{transition:none}}
+</style>
+
+<div class="nav"><div class="g">
+  <div class="brand"><span class="logo" data-i="calc"></span>CalcVerse</div>
+  <a class="cta" href="#tools">All calculators</a>
+</div></div>
+
+<main>
+  <div class="g">
+    <section class="hero"><div class="hero-in">
+      <div>
+        <span class="eyebrow">Free daily calculator suite</span>
+        <h1>Every daily calculation, <em>in one premium place.</em></h1>
+        <p class="lead">GST, EMI, SIP, interest, percentage and more. Type a number and the answer appears at once, in Indian rupees.</p>
+        <div class="btns">
+          <a class="btn p" href="#tools">Start calculating</a>
+          <a class="btn s" href="#tools" data-go="emi">Try EMI</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="count">18</b><span>calculators</span></div>
+          <div class="stat"><b>Instant</b><span>results as you type</span></div>
+          <div class="stat"><b>₹ lakh / crore</b><span>Indian number format</span></div>
+        </div>
+      </div>
+      <div class="stage" id="stage" role="img" aria-label="Two 3D calculator cubes. Drag to rotate them.">
+        <div class="ring"></div><div class="shadow"></div>
+        <div class="cube" id="cubeA"></div>
+        <div class="cube sm" id="cubeB"></div>
+        <div class="chip3d a">GST 18%</div>
+        <div class="chip3d b">EMI ₹ 23,998</div>
+        <div class="chip3d c">SIP 12%</div>
+        <div class="hint">Drag to rotate</div>
+      </div>
+    </div></section>
+  </div>
+
+  <div class="g" id="tools">
+    <div class="sec-head">
+      <div><h2>All calculators</h2><p>Pick one to open it. Every result updates live.</p></div>
+    </div>
+    <div class="bar">
+      <div class="chips" id="chips" role="group" aria-label="Filter calculators"></div>
+      <input class="search" id="q" type="search" placeholder="Search calculators" aria-label="Search calculators">
+    </div>
+    <div class="grid" id="grid"></div>
+    <footer>Results are estimates for planning. Check with your bank or tax advisor before you decide.</footer>
+  </div>
+</main>
+
+<div class="overlay" id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+    <div class="sh-head">
+      <span class="ico" id="sh-ico"></span>
+      <div class="t"><h2 id="sh-title"></h2><p id="sh-desc"></p></div>
+      <button class="close" id="close" aria-label="Close calculator" data-i="x"></button>
+    </div>
+    <div class="sh-body">
+      <div class="form" id="form"></div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var P={
+    calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',
+    gst:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    pct:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
+    disc:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+    pl:'<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7 2.5 14a3 3 0 0 0 5 0zM19 7l-2.5 7a3 3 0 0 0 5 0z"/>',
+    emi:'<path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+    rupee:'<path d="M6 4h12M6 9h12M8 4c6 0 6 7 0 7H7l8 9"/>',
+    ci:'<path d="M3 20h18"/><path d="M6 16v4M11 11v9M16 6v14"/>',
+    sip:'<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-2 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+    fd:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    rd:'<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    inf:'<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
+    age:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    dd:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    bmi:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-5"/><path d="M4 18h16"/>',
+    unit:'<path d="m7 4-4 4 4 4M3 8h14"/><path d="m17 20 4-4-4-4M21 16H7"/>',
+    split:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 15c3 0 5 2 5 5"/>',
+    fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12M6 8h6M14 9l3 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+    x:'<path d="M6 6l12 12M18 6 6 18"/>',
+    arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  function svg(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
+  document.querySelectorAll('[data-i]').forEach(function(e){e.innerHTML=svg(e.getAttribute('data-i'))});
+
+  var fmt=function(n,d){d=d==null?2:d;return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'};
+  var inr=function(n){return '₹ '+fmt(n)};
+  var pct=function(n){return fmt(n)+' %'};
+  var COL=['#1F5BFF','#9CBFFF','#071A45'];
+
+  function emi(Pn,rate,yrs){
+    var r=rate/1200,n=Math.round(yrs*12);
+    if(n<=0||Pn<=0)return 0;
+    if(r===0)return Pn/n;
+    var g=Math.pow(1+r,n);
+    return Pn*r*g/(g-1);
+  }
+  function ymd(a,b){
+    if(b<a){var t=a;a=b;b=t}
+    var y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
+    if(d<0){m--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()}
+    if(m<0){y--;m+=12}
+    return {y:y,m:m,d:d};
+  }
+  function pd(s){var p=(s||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):new Date(NaN)}
+  var CONV={
+    'km-mi':['Kilometres to miles',function(x){return x*0.621371},'mi'],
+    'mi-km':['Miles to kilometres',function(x){return x/0.621371},'km'],
+    'kg-lb':['Kilograms to pounds',function(x){return x*2.204623},'lb'],
+    'lb-kg':['Pounds to kilograms',function(x){return x/2.204623},'kg'],
+    'c-f':['Celsius to Fahrenheit',function(x){return x*9/5+32},'°F'],
+    'f-c':['Fahrenheit to Celsius',function(x){return (x-32)*5/9},'°C'],
+    'm-ft':['Metres to feet',function(x){return x*3.28084},'ft'],
+    'ft-m':['Feet to metres',function(x){return x/3.28084},'m'],
+    'cm-in':['Centimetres to inches',function(x){return x/2.54},'in'],
+    'in-cm':['Inches to centimetres',function(x){return x*2.54},'cm'],
+    'l-gal':['Litres to US gallons',function(x){return x*0.264172},'gal'],
+    'gal-l':['US gallons to litres',function(x){return x/0.264172},'L']
+  };
+  var convOpts=Object.keys(CONV).map(function(k){return [k,CONV[k][0]]});
+
+  var C=[
+    {id:'gst',name:'GST Calculator',cat:'Tax & shopping',ico:'gst',desc:'Add or remove GST with the CGST and SGST split.',
+     fields:[{k:'mode',label:'What do you want to do?',type:'select',v:'add',opts:[['add','Add GST to a price'],['remove','Remove GST from a price']]},
+             {k:'amt',label:'Amount',v:10000,pre:'₹'},
+             {k:'rate',label:'GST rate',type:'select',v:'18',opts:[['0','0%'],['3','3%'],['5','5%'],['12','12%'],['18','18%'],['28','28%']]}],
+     calc:function(v){var r=+v.rate,base,gst,tot;
+       if(v.mode==='add'){base=v.amt;gst=base*r/100;tot=base+gst}else{tot=v.amt;base=tot*100/(100+r);gst=tot-base}
+       return {main:[v.mode==='add'?'Price with GST':'Price before GST',inr(v.mode==='add'?tot:base)],
+         rows:[['Net amount',inr(base)],['CGST ('+fmt(r/2)+'%)',inr(gst/2)],['SGST ('+fmt(r/2)+'%)',inr(gst/2)],['Total GST',inr(gst)],['Gross amount',inr(tot)]],
+         split:[['Net amount',base],['GST',gst]]}}},
+    {id:'pct',name:'Percentage',cat:'Everyday',ico:'pct',desc:'Find a percentage, a share or a percentage change.',
+     fields:[{k:'mode',label:'Calculation',type:'select',v:'of',opts:[['of','X % of Y'],['is','X is what % of Y'],['chg','% change from X to Y']]},
+             {k:'a',label:'X',v:15},{k:'b',label:'Y',v:2400}],
+     calc:function(v){var m=v.mode,res,lab,txt;
+       if(m==='of'){res=v.a*v.b/100;lab=fmt(v.a)+'% of '+fmt(v.b);txt=fmt(res)}
+       else if(m==='is'){res=v.b?v.a/v.b*100:NaN;lab=fmt(v.a)+' as a share of '+fmt(v.b);txt=pct(res)}
+       else{res=v.a?(v.b-v.a)/v.a*100:NaN;lab='Change from '+fmt(v.a)+' to '+fmt(v.b);txt=(res>0?'+':'')+pct(res)}
+       return {main:[lab,txt],rows:[['Difference (Y − X)',fmt(v.b-v.a)],['Y ÷ X',v.a?fmt(v.b/v.a,4):'—']]}}},
+    {id:'disc',name:'Discount',cat:'Tax & shopping',ico:'disc',desc:'Final price after one or two discounts.',
+     fields:[{k:'p',label:'Original price',v:4999,pre:'₹'},{k:'d1',label:'Discount',v:30,suf:'%'},{k:'d2',label:'Extra discount (coupon)',v:10,suf:'%'}],
+     calc:function(v){var a=v.p*(1-v.d1/100),f=a*(1-v.d2/100);
+       return {main:['You pay',inr(f)],rows:[['After first discount',inr(a)],['You save',inr(v.p-f)],['Total discount',pct(v.p?(v.p-f)/v.p*100:0)]],split:[['You pay',f],['You save',v.p-f]]}}},
+    {id:'pl',name:'Profit & Loss',cat:'Tax & shopping',ico:'pl',desc:'Profit or loss and margin from cost and selling price.',
+     fields:[{k:'c',label:'Cost price',v:850,pre:'₹'},{k:'s',label:'Selling price',v:1020,pre:'₹'}],
+     calc:function(v){var d=v.s-v.c;
+       return {main:[d>=0?'Profit':'Loss',inr(Math.abs(d))],rows:[['Profit or loss on cost',(d>=0?'+':'−')+pct(v.c?Math.abs(d)/v.c*100:0)],['Margin on selling price',pct(v.s?d/v.s*100:0)],['Cost price',inr(v.c)],['Selling price',inr(v.s)]]}}},
+    {id:'emi',name:'EMI Calculator',cat:'Loans & savings',ico:'emi',desc:'Monthly instalment, total interest and total payment.',
+     fields:[{k:'p',label:'Loan amount',v:2500000,pre:'₹'},{k:'r',label:'Interest rate (per year)',v:8.5,suf:'%'},{k:'y',label:'Tenure',v:15,suf:'years'}],
+     calc:function(v){var e=emi(v.p,v.r,v.y),t=e*Math.round(v.y*12);
+       return {main:['Monthly EMI',inr(e)],rows:[['Principal',inr(v.p)],['Total interest',inr(t-v.p)],['Total payment',inr(t)],['Number of EMIs',fmt(Math.round(v.y*12),0)]],split:[['Principal',v.p],['Interest',Math.max(0,t-v.p)]]}}},
+    {id:'si',name:'Simple Interest',cat:'Loans & savings',ico:'rupee',desc:'Interest earned or owed without compounding.',
+     fields:[{k:'p',label:'Principal',v:100000,pre:'₹'},{k:'r',label:'Rate (per year)',v:7,suf:'%'},{k:'y',label:'Time',v:3,suf:'years'}],
+     calc:function(v){var i=v.p*v.r*v.y/100;
+       return {main:['Simple interest',inr(i)],rows:[['Principal',inr(v.p)],['Total amount',inr(v.p+i)],['Interest per year',inr(v.p*v.r/100)]],split:[['Principal',v.p],['Interest',i]]}}},
+    {id:'ci',name:'Compound Interest',cat:'Loans & savings',ico:'ci',desc:'Growth of a sum with interest on interest.',
+     fields:[{k:'p',label:'Principal',v:100000,pre:'₹'},{k:'r',label:'Rate (per year)',v:8,suf:'%'},{k:'y',label:'Time',v:5,suf:'years'},
+             {k:'n',label:'Compounding',type:'select',v:'4',opts:[['1','Yearly'],['2','Half-yearly'],['4','Quarterly'],['12','Monthly'],['365','Daily']]}],
+     calc:function(v){var n=+v.n,a=v.p*Math.pow(1+v.r/100/n,n*v.y);
+       return {main:['Maturity amount',inr(a)],rows:[['Principal',inr(v.p)],['Compound interest',inr(a-v.p)],['Effective yearly rate',pct((Math.pow(1+v.r/100/n,n)-1)*100)]],split:[['Principal',v.p],['Interest',a-v.p]]}}},
+    {id:'sip',name:'SIP Calculator',cat:'Loans & savings',ico:'sip',desc:'Value of a monthly mutual fund investment.',
+     fields:[{k:'m',label:'Monthly investment',v:10000,pre:'₹'},{k:'r',label:'Expected return (per year)',v:12,suf:'%'},{k:'y',label:'Duration',v:15,suf:'years'}],
+     calc:function(v){var i=v.r/1200,n=Math.round(v.y*12),fv=i===0?v.m*n:v.m*((Math.pow(1+i,n)-1)/i)*(1+i),inv=v.m*n;
+       return {main:['Expected value',inr(fv)],rows:[['Amount invested',inr(inv)],['Estimated returns',inr(fv-inv)],['Number of instalments',fmt(n,0)]],split:[['Invested',inv],['Returns',Math.max(0,fv-inv)]],note:'Market returns are not guaranteed.'}}},
+    {id:'fd',name:'Fixed Deposit',cat:'Loans & savings',ico:'fd',desc:'Maturity value of a bank fixed deposit.',
+     fields:[{k:'p',label:'Deposit amount',v:500000,pre:'₹'},{k:'r',label:'Interest rate (per year)',v:7.1,suf:'%'},{k:'y',label:'Period',v:5,suf:'years'}],
+     calc:function(v){var a=v.p*Math.pow(1+v.r/400,4*v.y);
+       return {main:['Maturity value',inr(a)],rows:[['Deposit',inr(v.p)],['Interest earned',inr(a-v.p)]],split:[['Deposit',v.p],['Interest',a-v.p]],note:'Compounded quarterly, as most banks do.'}}},
+    {id:'rd',name:'Recurring Deposit',cat:'Loans & savings',ico:'rd',desc:'Monthly savings that grow with quarterly interest.',
+     fields:[{k:'m',label:'Monthly deposit',v:5000,pre:'₹'},{k:'r',label:'Interest rate (per year)',v:6.5,suf:'%'},{k:'y',label:'Period',v:3,suf:'years'}],
+     calc:function(v){var n=Math.round(v.y*12),tot=0,k;
+       for(k=1;k<=n;k++){tot+=v.m*Math.pow(1+v.r/400,(n-k+1)/3)}
+       var inv=v.m*n;
+       return {main:['Maturity value',inr(tot)],rows:[['Total deposited',inr(inv)],['Interest earned',inr(tot-inv)]],split:[['Deposited',inv],['Interest',Math.max(0,tot-inv)]]}}},
+    {id:'inf',name:'Inflation',cat:'Loans & savings',ico:'inf',desc:'What things cost later, and what your money will buy.',
+     fields:[{k:'a',label:'Amount today',v:100000,pre:'₹'},{k:'r',label:'Inflation (per year)',v:6,suf:'%'},{k:'y',label:'Years',v:10,suf:'years'}],
+     calc:function(v){var f=v.a*Math.pow(1+v.r/100,v.y),pw=v.a/Math.pow(1+v.r/100,v.y);
+       return {main:['Same things will cost',inr(f)],rows:[['Amount today',inr(v.a)],['Extra cost',inr(f-v.a)],['Buying power of today\'s amount',inr(pw)]]}}},
+    {id:'age',name:'Age Calculator',cat:'Everyday',ico:'age',desc:'Exact age and days until the next birthday.',
+     fields:[{k:'d',label:'Date of birth',type:'date',v:'1995-06-15'}],
+     calc:function(v){var b=pd(v.d),t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+       if(isNaN(b)||b>t)return {main:['Age','Pick a past date'],rows:[]};
+       var a=ymd(b,t),nb=new Date(t.getFullYear(),b.getMonth(),b.getDate());if(nb<t)nb=new Date(t.getFullYear()+1,b.getMonth(),b.getDate());
+       var days=Math.round((t-b)/864e5);
+       return {main:['Your age',a.y+' years, '+a.m+' months, '+a.d+' days'],rows:[['Total days lived',fmt(days,0)],['Total weeks',fmt(Math.floor(days/7),0)],['Next birthday in',fmt(Math.round((nb-t)/864e5),0)+' days']]}}},
+    {id:'dd',name:'Date Difference',cat:'Everyday',ico:'dd',desc:'Days, weeks and months between two dates.',
+     fields:[{k:'a',label:'From',type:'date',v:'2026-01-01'},{k:'b',label:'To',type:'date',v:'2026-12-31'}],
+     calc:function(v){var a=pd(v.a),b=pd(v.b);
+       if(isNaN(a)||isNaN(b))return {main:['Difference','Pick two dates'],rows:[]};
+       var d=Math.round(Math.abs(b-a)/864e5),x=ymd(a,b);
+       return {main:['Between the dates',fmt(d,0)+' days'],rows:[['In weeks',fmt(d/7,1)],['Years, months, days',x.y+'y '+x.m+'m '+x.d+'d']]}}},
+    {id:'bmi',name:'BMI Calculator',cat:'Everyday',ico:'bmi',desc:'Body mass index from weight and height.',
+     fields:[{k:'w',label:'Weight',v:68,suf:'kg'},{k:'h',label:'Height',v:170,suf:'cm'}],
+     calc:function(v){var m=v.h/100,b=m>0?v.w/(m*m):NaN,c=b<18.5?'Underweight':b<25?'Normal weight':b<30?'Overweight':'Obese';
+       return {main:['Your BMI',fmt(b,1)+' · '+c],rows:[['Healthy weight range',fmt(18.5*m*m,1)+' – '+fmt(24.9*m*m,1)+' kg']],note:'BMI is a screening guide, not a diagnosis.'}}},
+    {id:'unit',name:'Unit Converter',cat:'Everyday',ico:'unit',desc:'Length, weight, temperature and volume.',
+     fields:[{k:'t',label:'Convert',type:'select',v:'km-mi',opts:convOpts},{k:'x',label:'Value',v:10}],
+     calc:function(v){var c=CONV[v.t],r=c[1](v.x);return {main:[c[0],fmt(r,4)+' '+c[2]],rows:[['Input',fmt(v.x,4)]]}}},
+    {id:'split',name:'Bill Split & Tip',cat:'Everyday',ico:'split',desc:'Share a bill with a tip between friends.',
+     fields:[{k:'b',label:'Bill amount',v:3200,pre:'₹'},{k:'t',label:'Tip',v:10,suf:'%'},{k:'n',label:'People',v:4,suf:'people'}],
+     calc:function(v){var tip=v.b*v.t/100,tot=v.b+tip,n=Math.max(1,Math.round(v.n));
+       return {main:['Each person pays',inr(tot/n)],rows:[['Tip',inr(tip)],['Total with tip',inr(tot)]],split:[['Bill',v.b],['Tip',tip]]}}},
+    {id:'fuel',name:'Fuel Cost',cat:'Everyday',ico:'fuel',desc:'Trip fuel cost from distance and mileage.',
+     fields:[{k:'d',label:'Distance',v:320,suf:'km'},{k:'m',label:'Mileage',v:18,suf:'km/l'},{k:'p',label:'Fuel price',v:104,pre:'₹',suf:'/ litre'}],
+     calc:function(v){var l=v.m?v.d/v.m:0;
+       return {main:['Trip fuel cost',inr(l*v.p)],rows:[['Fuel needed',fmt(l)+' litres'],['Cost per km',inr(v.d?l*v.p/v.d:0)]]}}}
+  ];
+
+  var cats=['All'].concat(C.map(function(c){return c.cat}).filter(function(x,i,a){return a.indexOf(x)===i}));
+  var state={cat:'All',q:''},cur=null,lastFocus=null;
+  var $=function(s){return document.querySelector(s)};
+  $('#count').textContent=C.length;
+
+  function renderChips(){
+    var el=$('#chips');el.innerHTML='';
+    cats.forEach(function(c){
+      var b=document.createElement('button');b.type='button';b.textContent=c;b.setAttribute('aria-pressed',String(state.cat===c));
+      b.onclick=function(){state.cat=c;renderChips();renderGrid()};el.appendChild(b);
+    });
+  }
+  function renderGrid(){
+    var g=$('#grid');g.innerHTML='';
+    var q=state.q.toLowerCase(),n=0;
+    C.forEach(function(c){
+      if(state.cat!=='All'&&c.cat!==state.cat)return;
+      if(q&&(c.name+' '+c.desc+' '+c.cat).toLowerCase().indexOf(q)<0)return;
+      n++;
+      var t=document.createElement('button');t.type='button';t.className='tile';
+      t.innerHTML='<span class="ico">'+svg(c.ico)+'</span><h3></h3><p></p><span class="go">'+svg('arrow')+'</span>';
+      t.querySelector('h3').textContent=c.name;
+      t.querySelector('p').textContent=c.desc;
+      t.onpointermove=function(e){
+        if(e.pointerType!=='mouse')return;
+        var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        t.style.setProperty('--ry',(x*8).toFixed(1)+'deg');t.style.setProperty('--rx',(-y*8).toFixed(1)+'deg');
+      };
+      t.onpointerleave=function(){t.style.setProperty('--rx','0deg');t.style.setProperty('--ry','0deg')};
+      t.onclick=function(){openCalc(c,t)};
+      g.appendChild(t);
+    });
+    if(!n){var e=document.createElement('div');e.className='empty';e.textContent='No calculator matches your search. Try "loan" or "tax".';g.appendChild(e)}
+  }
+
+  function values(){
+    var v={};
+    cur.fields.forEach(function(f){
+      var el=document.getElementById('f-'+f.k);
+      if(f.type==='select'||f.type==='date')v[f.k]=el.value;
+      else{var x=parseFloat(el.value);v[f.k]=isFinite(x)?x:0}
+    });
+    return v;
+  }
+  function update(){
+    var out=cur.calc(values()),R=$('#result');
+    R.innerHTML='<div class="main"><span></span><strong></strong></div>';
+    R.querySelector('.main span').textContent=out.main[0];
+    R.querySelector('.main strong').textContent=out.main[1];
+    if(out.rows&&out.rows.length){
+      var rows=document.createElement('div');rows.className='rows';
+      out.rows.forEach(function(r){var d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('b');s.textContent=r[0];b.textContent=r[1];d.appendChild(s);d.appendChild(b);rows.appendChild(d)});
+      R.appendChild(rows);
+    }
+    if(out.split){
+      var tot=out.split.reduce(function(a,p){return a+Math.max(0,p[1])},0)||1,acc=0,stops=[];
+      out.split.forEach(function(p,i){var s=acc/tot*100;acc+=Math.max(0,p[1]);stops.push(COL[i]+' '+s+'% '+(acc/tot*100)+'%')});
+      var w=document.createElement('div');w.className='split';
+      var dn=document.createElement('div');dn.className='donut';dn.style.background='conic-gradient('+stops.join(',')+')';
+      var lg=document.createElement('div');lg.className='legend';
+      out.split.forEach(function(p,i){var l=document.createElement('div'),sw=document.createElement('i');sw.style.background=COL[i];l.appendChild(sw);l.appendChild(document.createTextNode(p[0]+': '+fmt(Math.max(0,p[1])/tot*100,1)+'%'));lg.appendChild(l)});
+      w.appendChild(dn);w.appendChild(lg);R.appendChild(w);
+    }
+    if(out.note){var n=document.createElement('p');n.className='note';n.textContent=out.note;R.appendChild(n)}
+  }
+  function openCalc(c,from){
+    cur=c;lastFocus=from;
+    $('#sh-title').textContent=c.name;$('#sh-desc').textContent=c.desc;$('#sh-ico').innerHTML=svg(c.ico);
+    var F=$('#form');F.innerHTML='';
+    c.fields.forEach(function(f){
+      var w=document.createElement('div');w.className='field';
+      var lb=document.createElement('label');lb.htmlFor='f-'+f.k;lb.textContent=f.label;
+      var box=document.createElement('div');box.className='inp';
+      if(f.pre){var p=document.createElement('span');p.className='u';p.textContent=f.pre;box.appendChild(p)}
+      var el;
+      if(f.type==='select'){
+        el=document.createElement('select');
+        f.opts.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];el.appendChild(op)});
+        el.value=f.v;
+      }else{
+        el=document.createElement('input');
+        if(f.type==='date'){el.type='date'}else{el.type='number';el.inputMode='decimal';el.step='any';el.min='0'}
+        el.value=f.v;
+      }
+      el.id='f-'+f.k;el.addEventListener('input',update);el.addEventListener('change',update);
+      box.appendChild(el);
+      if(f.suf){var s=document.createElement('span');s.className='u';s.textContent=f.suf;box.appendChild(s)}
+      w.appendChild(lb);w.appendChild(box);F.appendChild(w);
+    });
+    $('#ov').hidden=false;document.documentElement.style.overflow='hidden';
+    update();$('#close').focus();
+  }
+  function closeCalc(){
+    $('#ov').hidden=true;document.documentElement.style.overflow='';
+    if(lastFocus)lastFocus.focus();
+  }
+  $('#close').onclick=closeCalc;
+  $('#ov').addEventListener('click',function(e){if(e.target===this)closeCalc()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#ov').hidden)closeCalc()});
+  $('#q').addEventListener('input',function(){state.q=this.value;renderGrid()});
+  var goEmi=document.querySelector('[data-go="emi"]');
+  if(goEmi)goEmi.addEventListener('click',function(e){e.preventDefault();openCalc(C.filter(function(c){return c.id==='emi'})[0],goEmi)});
+
+  renderChips();renderGrid();
+
+  /* ---- draggable 3D cubes ---- */
+  var faces=[['gst',0],['pct',1],['rupee',0],['emi',1],['ci',0],['calc',1]];
+  function build(el,order){el.innerHTML=order.map(function(f){return '<div class="f'+(f[1]?' w':'')+'">'+svg(f[0])+'</div>'}).join('')}
+  var A=$('#cubeA'),B=$('#cubeB'),stage=$('#stage');
+  build(A,faces);
+  build(B,[['sip',1],['fd',0],['disc',1],['bmi',0],['age',1],['inf',0]]);
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var base=reduce?0:.28,rx=-24,ry=28,vx=0,vy=0,drag=false,lx=0,ly=0;
+  function paint(){
+    A.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';
+    B.style.transform='rotateX('+(-rx*.7+20)+'deg) rotateY('+(-ry*1.4)+'deg)';
+  }
+  stage.addEventListener('pointerdown',function(e){
+    drag=true;lx=e.clientX;ly=e.clientY;vx=vy=0;
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+    stage.classList.add('grab');
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+    ry+=dx*.6;rx=Math.max(-85,Math.min(85,rx-dy*.6));
+    vy=dx*.6;vx=-dy*.6;paint();
+  });
+  function end(){drag=false;stage.classList.remove('grab')}
+  stage.addEventListener('pointerup',end);
+  stage.addEventListener('pointercancel',end);
+  stage.addEventListener('lostpointercapture',end);
+  function tick(){
+    if(!drag){
+      ry+=vy+base;rx=Math.max(-85,Math.min(85,rx+vx));
+      vy*=.95;vx*=.95;
+      if(Math.abs(vx)<.05)rx+=(-24-rx)*.01;
+      paint();
+    }
+    requestAnimationFrame(tick);
+  }
+  paint();tick();
+})();
+</script>
+
+</body></html>
